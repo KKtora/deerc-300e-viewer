@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="cad-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DEERC 300E (PX9300系) 全体3D CAD パーツファインダー</title>
+  <style>
+    /* =====================================================================
+     * テーマ変数定義（背景・UIガラスモーフィズム・文字コントラストを連動）
+     * ===================================================================== */
+    :root, [data-theme="cad-light"] {
+      --bg-top: #eef3f8;
+      --bg-bottom: #cdd8e6;
+      --ui-bg: rgba(255, 255, 255, 0.78);
+      --ui-bg-solid: #ffffff;
+      --ui-card: rgba(248, 250, 252, 0.88);
+      --ui-card-hover: rgba(241, 245, 249, 0.96);
+      --ui-border: rgba(30, 41, 59, 0.14);
+      --ui-border-strong: rgba(30, 41, 59, 0.28);
+      --ui-text: #0f172a;
+      --ui-sub: #475569;
+      --ui-dim: #64748b;
+      --ui-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --highlight: #ea580c;
+      --highlight-soft: rgba(234, 88, 12, 0.12);
+      --badge-ok-bg: rgba(16, 185, 129, 0.15);
+      --badge-ok-fg: #047857;
+      --badge-warn-bg: rgba(245, 158, 11, 0.18);
+      --badge-warn-fg: #b45309;
+      --badge-ref-bg: rgba(100, 116, 139, 0.16);
+      --badge-ref-fg: #334155;
+    }
+
+    [data-theme="white"] {
+      --bg-top: #ffffff;
+      --bg-bottom: #eef2f6;
+      --ui-bg: rgba(255, 255, 255, 0.88);
+      --ui-bg-solid: #ffffff;
+      --ui-card: rgba(248, 250, 252, 0.95);
+      --ui-card-hover: #f1f5f9;
+      --ui-border: rgba(15, 23, 42, 0.13);
+      --ui-border-strong: rgba(15, 23, 42, 0.26);
+      --ui-text: #0f172a;
+      --ui-sub: #475569;
+      --ui-dim: #64748b;
+      --ui-shadow: 0 6px 24px rgba(15, 23, 42, 0.1);
+      --accent: #0369a1;
+      --accent-soft: rgba(3, 105, 161, 0.11);
+      --highlight: #ea580c;
+      --highlight-soft: rgba(234, 88, 12, 0.12);
+    }
+
+    [data-theme="blueprint"] {
+      --bg-top: #143d6b;
+      --bg-bottom: #0d294a;
+      --ui-bg: rgba(11, 35, 64, 0.82);
+      --ui-bg-solid: #0f3057;
+      --ui-card: rgba(16, 48, 86, 0.88);
+      --ui-card-hover: rgba(24, 64, 112, 0.95);
+      --ui-border: rgba(186, 230, 253, 0.22);
+      --ui-border-strong: rgba(186, 230, 253, 0.42);
+      --ui-text: #f0f9ff;
+      --ui-sub: #bae6fd;
+      --ui-dim: #7dd3fc;
+      --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --highlight: #fb923c;
+      --highlight-soft: rgba(251, 146, 60, 0.2);
+      --badge-ok-bg: rgba(52, 211, 153, 0.2);
+      --badge-ok-fg: #6ee7b7;
+      --badge-warn-bg: rgba(251, 191, 36, 0.2);
+      --badge-warn-fg: #fcd34d;
+      --badge-ref-bg: rgba(186, 230, 253, 0.16);
+      --badge-ref-fg: #e0f2fe;
+    }
+
+    [data-theme="dark-cad"] {
+      --bg-top: #323c49;
+      --bg-bottom: #1e252e;
+      --ui-bg: rgba(28, 35, 44, 0.82);
+      --ui-bg-solid: #232b36;
+      --ui-card: rgba(38, 46, 58, 0.88);
+      --ui-card-hover: rgba(48, 58, 72, 0.95);
+      --ui-border: rgba(226, 232, 240, 0.16);
+      --ui-border-strong: rgba(226, 232, 240, 0.32);
+      --ui-text: #f1f5f9;
+      --ui-sub: #cbd5e1;
+      --ui-dim: #94a3b8;
+      --ui-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --highlight: #f97316;
+      --highlight-soft: rgba(249, 115, 22, 0.2);
+      --badge-ok-bg: rgba(16, 185, 129, 0.2);
+      --badge-ok-fg: #6ee7b7;
+      --badge-warn-bg: rgba(245, 158, 11, 0.2);
+      --badge-warn-fg: #fcd34d;
+      --badge-ref-bg: rgba(148, 163, 184, 0.2);
+      --badge-ref-fg: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-bottom);
+      color: var(--ui-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+      user-select: none;
+    }
+
+    /* =====================================================================
+     * フルスクリーン3Dキャンバス（常に100vw × 100dvhを占有）
+     * ===================================================================== */
+    #cadCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+    #cadCanvas.dragging { cursor: grabbing; }
+    #cadCanvas.pointing { cursor: pointer; }
+
+    /* 共通フローティングガラスパネル */
+    .glass {
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      box-shadow: var(--ui-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ui-text);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* 共通ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-card);
+      color: var(--ui-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .btn:hover { background: var(--ui-card-hover); border-color: var(--ui-border-strong); }
+    .btn:active { transform: scale(0.96); }
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-orange {
+      background: var(--highlight-soft);
+      border-color: var(--highlight);
+      color: var(--highlight);
+    }
+    .btn-orange:hover {
+      background: var(--highlight);
+      color: #fff;
+    }
+    .btn-icon {
+      padding: 5px 7px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--highlight);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* =====================================================================
+     * 左上：最小タイトルチップ
+     * ===================================================================== */
+    .title-chip {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .title-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .title-chip small {
+      font-weight: 600;
+      color: var(--ui-sub);
+      font-size: 10px;
+    }
+
+    /* =====================================================================
+     * 右上：スリムツールバー（背景切替・パーツ一覧・交換リスト・集中モード）
+     * ===================================================================== */
+    .top-right-bar {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      max-width: calc(100vw - 20px);
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9px;
+    }
+    .theme-btn {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ui-sub);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .theme-btn:hover { color: var(--ui-text); background: var(--ui-card-hover); }
+    .theme-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .theme-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+    }
+
+    .main-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    /* =====================================================================
+     * 左側：小型カメラ＆表示補助ツールバー（最小化対応）
+     * ===================================================================== */
+    .left-toolbar {
+      position: fixed;
+      left: 10px;
+      top: 52px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 10px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .left-toolbar .btn {
+      padding: 5px 6px;
+      font-size: 10.5px;
+      min-width: 38px;
+      border-color: transparent;
+      background: transparent;
+    }
+    .left-toolbar .btn:hover { background: var(--ui-card-hover); }
+    .left-toolbar .btn.active { background: var(--accent); color: #fff; }
+    .left-sep {
+      height: 1px;
+      background: var(--ui-border);
+      margin: 2px 3px;
+    }
+    .left-toolbar-pill {
+      position: fixed;
+      left: 10px;
+      top: 52px;
+      z-index: 20;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* =====================================================================
+     * 下部中央：省スペース 分解表示フローティングバー（最小化対応）
+     * ===================================================================== */
+    .explode-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .explode-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .explode-slider {
+      width: 120px;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: var(--ui-border-strong);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .explode-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+    .explode-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 32px;
+      text-align: right;
+    }
+    .explode-quick {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .explode-quick .btn {
+      padding: 3px 6px;
+      font-size: 10.5px;
+      border-radius: 6px;
+    }
+    .explode-pill {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+     * 右下：小型「選択パーツ情報カード」（クリック時のみ表示）
+     * ===================================================================== */
+    .quick-card {
+      position: fixed;
+      right: 12px;
+      bottom: 66px;
+      width: 268px;
+      max-width: calc(100vw - 24px);
+      z-index: 26;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quick-card.show { display: flex; }
+    .quick-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .quick-code {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--highlight);
+    }
+    .quick-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .quick-desc {
+      font-size: 11px;
+      color: var(--ui-sub);
+      line-height: 1.45;
+    }
+    .quick-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .quick-actions .btn { flex: 1; font-size: 11px; padding: 5px 6px; }
+
+    /* =====================================================================
+     * 右フローティングドロワー（パーツ一覧 / 症状診断 / 交換リスト）
+     * 初期状態は最小化
+     * ===================================================================== */
+    .drawer {
+      position: fixed;
+      top: 52px;
+      right: 10px;
+      bottom: 12px;
+      width: 310px;
+      z-index: 28;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transform: translateX(340px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-header {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .drawer-title {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--ui-border);
+      flex-shrink: 0;
+    }
+    .dtab {
+      flex: 1;
+      padding: 8px 4px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ui-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dtab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      min-height: 0;
+    }
+    .dpane { display: none; }
+    .dpane.active { display: block; }
+
+    .drawer-footer {
+      padding: 7px 10px;
+      border-top: 1px solid var(--ui-border);
+      font-size: 10px;
+      color: var(--ui-sub);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    /* 信頼度バッジ */
+    .trust-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .trust-confirmed { background: var(--badge-ok-bg); color: var(--badge-ok-fg); }
+    .trust-check { background: var(--badge-warn-bg); color: var(--badge-warn-fg); }
+    .trust-ref { background: var(--badge-ref-bg); color: var(--badge-ref-fg); }
+
+    /* ドロワー内パーツ行 */
+    .sec-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ui-sub);
+      margin: 10px 0 5px;
+      padding-left: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .sec-title:first-child { margin-top: 0; }
+
+    .part-row {
+      width: 100%;
+      text-align: left;
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--ui-text);
+      transition: all 0.12s ease;
+    }
+    .part-row:hover { background: var(--ui-card-hover); border-color: var(--ui-border-strong); }
+    .part-row.selected {
+      background: var(--highlight-soft);
+      border-color: var(--highlight);
+    }
+    .part-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+    }
+    .part-row-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .part-row-code {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .part-row.selected .part-row-code { color: var(--highlight); }
+
+    /* 症状カード */
+    .sym-card {
+      width: 100%;
+      text-align: left;
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      color: var(--ui-text);
+    }
+    .sym-card:hover { border-color: var(--highlight); background: var(--ui-card-hover); }
+    .sym-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .sym-code { font-size: 10.5px; color: var(--highlight); font-weight: 700; margin-bottom: 3px; }
+    .sym-desc { font-size: 11px; color: var(--ui-sub); line-height: 1.45; }
+
+    /* 交換リスト */
+    .preset-card {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      border-radius: 9px;
+      padding: 9px;
+      margin-bottom: 9px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--ui-card);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+    }
+    .check-info { min-width: 0; cursor: pointer; }
+    .check-code { font-size: 12px; font-weight: 700; color: var(--highlight); }
+    .check-name { font-size: 11px; color: var(--ui-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qty-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .qty-btn { width: 22px; height: 22px; padding: 0; font-size: 12px; }
+    .empty-box {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ui-sub);
+      padding: 18px 10px;
+      border: 1px dashed var(--ui-border);
+      border-radius: 9px;
+      line-height: 1.55;
+    }
+
+    /* ホバーツールチップ */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 40;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      display: none;
+      max-width: 220px;
+      border-color: var(--highlight);
+    }
+    .tooltip strong { display: block; line-height: 1.25; }
+    .tooltip span { color: var(--highlight); font-weight: 700; }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f766e;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =====================================================================
+     * 集中モード（UI一括最小化 → 約99%をCADビュー）
+     * ===================================================================== */
+    body.focus-mode .title-chip,
+    body.focus-mode .left-toolbar,
+    body.focus-mode .left-toolbar-pill,
+    body.focus-mode .explode-bar,
+    body.focus-mode .explode-pill,
+    body.focus-mode .quick-card,
+    body.focus-mode .drawer,
+    body.focus-mode .hide-in-focus {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+     * レスポンシブ（スマホ幅900px未満）
+     * ===================================================================== */
+    @media (max-width: 900px) {
+      .title-chip small { display: none; }
+      .explode-slider { width: 82px; }
+      .explode-quick { display: none; }
+      .drawer {
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: auto;
+        height: 46dvh;
+        transform: translateY(108%);
+      }
+      .drawer.open { transform: translateY(0); }
+      .quick-card {
+        left: 10px;
+        right: 10px;
+        bottom: 66px;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- フルスクリーン 3D CAD キャンバス -->
+  <canvas id="cadCanvas"></canvas>
+
+  <!-- 左上：最小タイトルチップ -->
+  <div class="title-chip glass">
+    <span class="dot"></span>
+    <span>DEERC 300E <small class="mono">PX9300 1:18</small></span>
+  </div>
+
+  <!-- 右上：スリムツールバー -->
+  <div class="top-right-bar">
+    <!-- 背景テーマ切替（集中モード中も残す） -->
+    <div class="theme-pills glass" role="group" aria-label="背景テーマ切替">
+      <button class="theme-btn active" data-theme-set="cad-light" title="CADライト（デフォルト）">
+        <span class="theme-swatch" style="background:#dce6f1;"></span><span>ライト</span>
+      </button>
+      <button class="theme-btn" data-theme-set="white" title="ホワイト（スクショ向け）">
+        <span class="theme-swatch" style="background:#ffffff;"></span><span>白</span>
+      </button>
+      <button class="theme-btn" data-theme-set="blueprint" title="設計図ブルー">
+        <span class="theme-swatch" style="background:#143d6b;"></span><span>設計図</span>
+      </button>
+      <button class="theme-btn" data-theme-set="dark-cad" title="ダークCAD">
+        <span class="theme-swatch" style="background:#2b3440;"></span><span>ダーク</span>
+      </button>
+    </div>
+
+    <!-- パネル・リスト・集中モード -->
+    <div class="main-action-group glass">
+      <button id="btnToggleParts" class="btn hide-in-focus">パーツ一覧</button>
+      <button id="btnToggleList" class="btn btn-orange hide-in-focus">
+        <span>交換リスト</span>
+        <span id="topBadge" class="badge-num">0</span>
+      </button>
+      <button id="btnFocusMode" class="btn" title="UIを一括最小化してCADに集中">集中</button>
+    </div>
+  </div>
+
+  <!-- 左側：小型カメラ＆表示補助ツールバー -->
+  <div id="leftToolbar" class="left-toolbar glass">
+    <button class="btn active" data-preset="iso" title="斜め（アイソメ）視点">斜</button>
+    <button class="btn" data-preset="front" title="正面視点">前</button>
+    <button class="btn" data-preset="side" title="側面視点">横</button>
+    <button class="btn" data-preset="top" title="上面視点">上</button>
+    <div class="left-sep"></div>
+    <button id="btnZoomIn" class="btn" title="拡大">＋</button>
+    <button id="btnZoomOut" class="btn" title="縮小">−</button>
+    <button id="btnFit" class="btn" title="画面にフィット">FIT</button>
+    <div class="left-sep"></div>
+    <button id="btnEdges" class="btn active" title="CAD輪郭エッジ線 ON/OFF">輪郭</button>
+    <button id="btnLabels" class="btn active" title="引き出し線ラベル ON/OFF">ラベル</button>
+    <div class="left-sep"></div>
+    <button id="btnMinLeft" class="btn" title="ツールバーを最小化">◂</button>
+  </div>
+  <button id="leftToolbarPill" class="left-toolbar-pill glass" title="カメラバーを展開">視点 ▸</button>
+
+  <!-- 下部中央：省スペース 分解表示フローティングバー -->
+  <div id="explodeBar" class="explode-bar glass">
+    <span class="explode-label">分解</span>
+    <input id="explodeSlider" class="explode-slider" type="range" min="0" max="100" value="0" aria-label="分解表示スライダー" />
+    <span id="explodePct" class="explode-pct mono">0%</span>
+    <div class="explode-quick">
+      <button class="btn" data-exp="0">0%</button>
+      <button class="btn" data-exp="50">50%</button>
+      <button class="btn" data-exp="100">100%</button>
+    </div>
+    <button id="btnXray" class="btn" title="非選択パーツを透過して内部のP88013等を確認">透過</button>
+    <button id="btnMinExplode" class="btn btn-icon" title="分解バーを最小化">−</button>
+  </div>
+  <button id="explodePill" class="explode-pill glass" title="分解バーを展開">
+    <span>分解</span><span id="explodePillPct" class="mono" style="color:var(--accent);">0%</span><span>▸</span>
+  </button>
+
+  <!-- 右下：小型「選択パーツ情報カード」 -->
+  <div id="quickCard" class="quick-card glass">
+    <div class="quick-head">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="qcCode" class="quick-code mono">P88013</span>
+        <span id="qcTrust" class="trust-badge trust-confirmed">型番確認済</span>
+      </div>
+      <button id="btnCloseQuick" class="btn btn-icon" style="padding:2px 6px;min-width:24px;min-height:24px;" title="閉じる">×</button>
+    </div>
+    <div id="qcName" class="quick-name">ドライブシャフト（ドッグボーン）</div>
+    <div id="qcDesc" class="quick-desc"></div>
+    <div class="quick-actions">
+      <button id="qcAddBtn" class="btn btn-orange">交換リストに追加</button>
+      <button id="qcCopyBtn" class="btn">コピー</button>
+      <button id="qcOpenDrawerBtn" class="btn">一覧</button>
+    </div>
+  </div>
+
+  <!-- 右フローティングドロワー（初期状態は最小化） -->
+  <aside id="drawer" class="drawer glass" aria-label="パーツ一覧・診断・交換リスト">
+    <div class="drawer-header">
+      <span class="drawer-title">パーツファインダー</span>
+      <button id="btnCloseDrawer" class="btn" style="padding:4px 8px;font-size:11px;">最小化 −</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="dtab active" data-tab="parts">パーツ一覧</button>
+      <button class="dtab" data-tab="symptoms">症状から探す</button>
+      <button class="dtab" data-tab="list">交換リスト (<span id="tabBadge">0</span>)</button>
+    </div>
+    <div class="drawer-body">
+      <div id="pane-parts" class="dpane active"></div>
+      <div id="pane-symptoms" class="dpane"></div>
+      <div id="pane-list" class="dpane"></div>
+    </div>
+    <div class="drawer-footer">
+      ※模式3D CADモデルです。注文時は説明書の分解図と現物形状を必ず照合してください。
+    </div>
+  </aside>
+
+  <!-- ホバーツールチップ -->
+  <div id="tooltip" class="tooltip glass">
+    <strong id="ttName"></strong>
+    <span id="ttCode" class="mono"></span>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    'use strict';
+
+    /**
+     * =========================================================================
+     * 1. 背景テーマ設定（4テーマ：ライティング・エッジ線・グリッド・文字色を連動）
+     * =========================================================================
+     */
+    const THEMES = {
+      'cad-light': {
+        bgTop: '#eef3f8',
+        bgBottom: '#cdd8e6',
+        gridMajor: 'rgba(51, 85, 128, 0.24)',
+        gridMinor: 'rgba(51, 85, 128, 0.10)',
+        shadowRgb: '15, 23, 42',
+        shadowAlpha: 0.14,
+        edgeColor: 'rgba(20, 30, 48, 0.68)',
+        edgeSelColor: 'rgba(154, 52, 18, 0.96)',
+        edgeHovColor: 'rgba(2, 132, 199, 0.92)',
+        ambient: 0.44,
+        keyInt: 0.56,
+        fillInt: 0.26,
+        rimInt: 0.20,
+        tireBoost: 1.08,
+        gizmoText: '#1e293b',
+        labelBg: 'rgba(255,255,255,0.92)',
+        labelFg: '#0f172a',
+        frontColor: 'rgba(2, 132, 199, 0.85)'
+      },
+      'white': {
+        bgTop: '#ffffff',
+        bgBottom: '#eef2f6',
+        gridMajor: 'rgba(71, 85, 105, 0.18)',
+        gridMinor: 'rgba(71, 85, 105, 0.08)',
+        shadowRgb: '15, 23, 42',
+        shadowAlpha: 0.10,
+        edgeColor: 'rgba(15, 23, 42, 0.72)',
+        edgeSelColor: 'rgba(194, 65, 12, 0.98)',
+        edgeHovColor: 'rgba(3, 105, 161, 0.95)',
+        ambient: 0.48,
+        keyInt: 0.52,
+        fillInt: 0.24,
+        rimInt: 0.16,
+        tireBoost: 1.06,
+        gizmoText: '#0f172a',
+        labelBg: 'rgba(255,255,255,0.96)',
+        labelFg: '#0f172a',
+        frontColor: 'rgba(3, 105, 161, 0.9)'
+      },
+      'blueprint': {
+        bgTop: '#143d6b',
+        bgBottom: '#0d294a',
+        gridMajor: 'rgba(186, 230, 253, 0.28)',
+        gridMinor: 'rgba(186, 230, 253, 0.11)',
+        shadowRgb: '4, 15, 30',
+        shadowAlpha: 0.34,
+        edgeColor: 'rgba(224, 242, 254, 0.62)',
+        edgeSelColor: 'rgba(255, 237, 213, 0.98)',
+        edgeHovColor: 'rgba(125, 211, 252, 0.98)',
+        ambient: 0.40,
+        keyInt: 0.58,
+        fillInt: 0.26,
+        rimInt: 0.32,
+        tireBoost: 1.25,
+        gizmoText: '#e0f2fe',
+        labelBg: 'rgba(11, 35, 64, 0.92)',
+        labelFg: '#f0f9ff',
+        frontColor: 'rgba(125, 211, 252, 0.9)'
+      },
+      'dark-cad': {
+        bgTop: '#323c49',
+        bgBottom: '#1e252e',
+        gridMajor: 'rgba(203, 213, 225, 0.20)',
+        gridMinor: 'rgba(203, 213, 225, 0.08)',
+        shadowRgb: '8, 12, 18',
+        shadowAlpha: 0.38,
+        edgeColor: 'rgba(226, 232, 240, 0.45)',
+        edgeSelColor: 'rgba(255, 224, 178, 0.98)',
+        edgeHovColor: 'rgba(125, 211, 252, 0.96)',
+        ambient: 0.38,
+        keyInt: 0.60,
+        fillInt: 0.28,
+        rimInt: 0.38,
+        tireBoost: 1.38,
+        gizmoText: '#e2e8f0',
+        labelBg: 'rgba(28, 35, 44, 0.92)',
+        labelFg: '#f1f5f9',
+        frontColor: 'rgba(56, 189, 248, 0.9)'
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. パーツカタログデータ（DEERC 300E / PX9300系 1/18 4WD）
+     * =========================================================================
+     */
+    const PARTS = [
+      {
+        id: 'drive_shaft',
+        category: 'フロント足回り',
+        name: 'ドライブシャフト（ドッグボーン）',
+        code: 'P88013',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#cbd5e1',
+        desc: '前後計4本共通の金属製シャフト（全長約55mm・中央部約47mm参考）。両端のボールピンでデフカップと受けカップ（P88015）を連結します。'
+      },
+      {
+        id: 'upper_link',
+        category: 'フロント足回り',
+        name: 'ショックアブソーバーリンクロッド（アッパーリンク）',
+        code: 'PX9300-04',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#10b981',
+        desc: '前後計4本共通（穴間約33〜35mm参考・M2相当）。キャンバー角を保持しつつ、衝突時に折れてハブやタワーを守るヒューズ役。'
+      },
+      {
+        id: 'lower_arm',
+        category: 'フロント足回り',
+        name: 'ロアアーム（スイングアーム）',
+        code: 'PX9300-12',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#3b82f6',
+        desc: '前後左右4本共通の肉抜きAアーム。シャーシ下端とハブキャリア下部を支持し、ダンパー下端の取り付け部を備えます。'
+      },
+      {
+        id: 'front_hub',
+        category: 'フロント足回り',
+        name: 'フロントハブキャリア（ナックル）',
+        code: 'PX9300-10',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#f59e0b',
+        desc: '前左右2個。操舵アーム（ナックルレバー）付きで、タイロッド（PX9300-03）の力で前輪の向きを変えます。'
+      },
+      {
+        id: 'steering_rod',
+        category: 'フロント足回り',
+        name: 'ステアリングタイロッド / リンケージ',
+        code: 'PX9300-03',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#ec4899',
+        desc: '前左右（改良版 PX9300-03A 注記あり）。ベルクランクとフロントハブを結び、サーボの動きをタイヤへ伝達します。'
+      },
+      {
+        id: 'shock_absorber',
+        category: 'フロント足回り',
+        name: 'ショックアブソーバー（ダンパー本体）',
+        code: 'PX9300-01',
+        trust: 'confirmed',
+        trustLabel: '型番確認済',
+        swatch: '#0ea5e9',
+        desc: '前後4本共通。シリンダー＋ピストンロッド＋コイルスプリングで路面衝撃を吸収します。'
+      },
+      {
+        id: 'shock_tower',
+        category: 'フロント足回り',
+        name: 'ショックタワー',
+        code: 'PX9300-05',
+        trust: 'check',
+        trustLabel: '説明書番号要照合',
+        swatch: '#8b5cf6',
+        desc: '前後各1枚の支持プレート。ダンパー（PX9300-01）とアッパーリンク（PX9300-04）の上端を受け止めます。'
+      },
+      {
+        id: 'rear_hub',
+        category: 'リア足回り',
+        name: 'リアハブキャリア（アップライト）',
+        code: 'PX9300-11',
+        trust: 'check',
+        trustLabel: '説明書番号要照合',
+        swatch: '#06b6d4',
+        desc: '後左右2個。操舵アームがない固定式アクスルハウジングです。'
+      },
+      {
+        id: 'wheel_axle',
+        category: 'リア足回り',
+        name: 'ホイールアクスル / 受けカップ',
+        code: 'P88015',
+        trust: 'check',
+        trustLabel: '説明書番号要照合',
+        swatch: '#94a3b8',
+        desc: '前後左右4個共通。内側スリット入りカップでドッグボーン（P88013）を受け、外側六角ハブでホイールを駆動します。'
+      },
+      {
+        id: 'diff_assy',
+        category: '駆動系・センター',
+        name: 'デフギアボックス',
+        code: 'PX9300-07A',
+        trust: 'check',
+        trustLabel: '説明書番号要照合',
+        swatch: '#6366f1',
+        desc: '前後各1基。センターからの動力を左右のドライブシャフト（P88013）へ分配します。'
+      },
+      {
+        id: 'center_shaft',
+        category: '駆動系・センター',
+        name: 'センタードライブシャフト',
+        code: 'PX9300-14',
+        trust: 'check',
+        trustLabel: '説明書番号要照合',
+        swatch: '#eab308',
+        desc: '前後デフギアボックスを連結する4WDプロペラシャフト。'
+      },
+      {
+        id: 'tires',
+        category: '参考構造',
+        name: 'オフロードタイヤ＆ホイール（4輪）',
+        code: '参考構造',
+        trust: 'ref',
+        trustLabel: '参考構造',
+        swatch: '#475569',
+        desc: '18分割円筒・立体ブロックトレッド・深リム6本スポーク・六角ロックナット。下部バーの「透過」で内部を確認できます。'
+      },
+      {
+        id: 'chassis_base',
+        category: '参考構造',
+        name: 'メインシャーシ＆電装/モーターブロック',
+        code: '参考構造',
+        trust: 'ref',
+        trustLabel: '参考構造',
+        swatch: '#64748b',
+        desc: 'バスタブシャーシ・スキッドバンパー・ブラシレスモーター・ESC・バッテリー・サーボのレイアウト参考モデル。'
+      }
+    ];
+
+    const SYMPTOMS = [
+      {
+        title: 'タイヤがグラグラ・外れそう',
+        code: 'PX9300-04 / PX9300-10',
+        partId: 'upper_link',
+        desc: 'アッパーリンクの折れ・抜けが最有力です。ハブ側のネジ穴割れも同時に確認してください。'
+      },
+      {
+        title: '片側の駆動が伝わらない／シャフト脱落',
+        code: 'P88013 / P88015',
+        partId: 'drive_shaft',
+        desc: 'ドッグボーン（P88013）の脱落・ピン折れを確認。受けカップ（P88015）の割れも「透過」モードで見られます。'
+      },
+      {
+        title: 'タイヤがハの字に大きく傾く',
+        code: 'PX9300-04 / PX9300-12',
+        partId: 'upper_link',
+        desc: 'アッパーリンク破損またはロアアームヒンジピン根元の亀裂が疑われます。'
+      },
+      {
+        title: 'ハンドルが片方効かない',
+        code: 'PX9300-03 / PX9300-10',
+        partId: 'steering_rod',
+        desc: 'タイロッド（PX9300-03）の外れ・破損、またはフロントハブ（PX9300-10）の操舵アーム折れを確認します。'
+      },
+      {
+        title: 'サスが跳ねる・戻らない',
+        code: 'PX9300-01 / PX9300-05',
+        partId: 'shock_absorber',
+        desc: 'ダンパーロッドの曲がり、スプリング脱落、ショックタワー側の取り付け穴割れを確認してください。'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. 不変ベースメッシュ構築（実車構造に沿った立体形状）
+     * 座標系（右手系）: X=左−/右+、Y=上+/下−、Z=後−/前+
+     * =========================================================================
+     */
+    const MATERIALS = {
+      rubber:    { rgb: [44, 50, 60],    spec: 0.10, shin: 6,  isTireMat: true },
+      rubberDk:  { rgb: [30, 35, 43],    spec: 0.06, shin: 4,  isTireMat: true },
+      rim:       { rgb: [195, 206, 220], spec: 0.45, shin: 24 },
+      rimDark:   { rgb: [62, 74, 92],    spec: 0.35, shin: 18 },
+      metal:     { rgb: [198, 210, 226], spec: 0.72, shin: 36 },
+      metalDark: { rgb: [112, 128, 148], spec: 0.56, shin: 26 },
+      chrome:    { rgb: [228, 236, 246], spec: 0.86, shin: 48 },
+      anodBlue:  { rgb: [28, 134, 224],  spec: 0.65, shin: 32 },
+      anodRed:   { rgb: [220, 64, 64],   spec: 0.58, shin: 28 },
+      spring:    { rgb: [228, 235, 244], spec: 0.62, shin: 30 },
+      plastic:   { rgb: [82, 96, 118],   spec: 0.22, shin: 12 },
+      plasticDk: { rgb: [54, 65, 82],    spec: 0.18, shin: 10 },
+      plasticGr: { rgb: [24, 152, 126],  spec: 0.24, shin: 12 },
+      plasticPk: { rgb: [216, 78, 142],  spec: 0.24, shin: 12 },
+      brass:     { rgb: [214, 174, 62],  spec: 0.70, shin: 34 },
+      battery:   { rgb: [38, 102, 212],  spec: 0.26, shin: 14 },
+      chassis:   { rgb: [48, 58, 74],    spec: 0.18, shin: 8  }
+    };
+
+    const MESHES = [];
+    const GUIDE_LINES = [];
+    const LABEL_ANCHORS = {}; // { partId: { p0: [x,y,z], exp: [x,y,z], code } }
+
+    function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function vCross(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+    }
+    function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    function vNorm(a) {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    }
+
+    function makeFace(verts, mat, refCenter) {
+      const e1 = vSub(verts[1], verts[0]);
+      const e2 = vSub(verts[2], verts[0]);
+      let n = vNorm(vCross(e1, e2));
+      if (refCenter) {
+        let cx = 0, cy = 0, cz = 0;
+        for (let i = 0; i < verts.length; i++) {
+          cx += verts[i][0]; cy += verts[i][1]; cz += verts[i][2];
+        }
+        const inv = 1 / verts.length;
+        const toOut = [cx * inv - refCenter[0], cy * inv - refCenter[1], cz * inv - refCenter[2]];
+        if (vDot(n, toOut) < 0) {
+          n = [-n[0], -n[1], -n[2]];
+          verts = verts.slice().reverse();
+        }
+      }
+      return { verts, normal: n, mat };
+    }
+
+    function xformVert(v, tx, ty, tz, rx, ry, rz) {
+      let x = v[0], y = v[1], z = v[2];
+      if (rx) {
+        const c = Math.cos(rx), s = Math.sin(rx);
+        const ny = y * c - z * s, nz = y * s + z * c;
+        y = ny; z = nz;
+      }
+      if (ry) {
+        const c = Math.cos(ry), s = Math.sin(ry);
+        const nx = x * c + z * s, nz = -x * s + z * c;
+        x = nx; z = nz;
+      }
+      if (rz) {
+        const c = Math.cos(rz), s = Math.sin(rz);
+        const nx = x * c - y * s, ny = x * s + y * c;
+        x = nx; y = ny;
+      }
+      return [x + tx, y + ty, z + tz];
+    }
+
+    function createMesh(partId, exp, opts = {}) {
+      const mesh = {
+        partId,
+        exp: exp || [0, 0, 0],
+        isTire: !!opts.isTire,
+        isBase: !!opts.isBase,
+        subPriority: opts.subPriority || 0,
+        faces: []
+      };
+      MESHES.push(mesh);
+      return mesh;
+    }
+
+    function pushBox(mesh, cx, cy, cz, sx, sy, sz, mat, rx = 0, ry = 0, rz = 0) {
+      const hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+      const local = [
+        [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+        [-hx, -hy,  hz], [hx, -hy,  hz], [hx, hy,  hz], [-hx, hy,  hz]
+      ].map(v => xformVert(v, cx, cy, cz, rx, ry, rz));
+      const c = [cx, cy, cz];
+      const idx = [
+        [4, 5, 6, 7], [1, 0, 3, 2],
+        [5, 1, 2, 6], [0, 4, 7, 3],
+        [7, 6, 2, 3], [0, 1, 5, 4]
+      ];
+      for (const f of idx) {
+        mesh.faces.push(makeFace([local[f[0]], local[f[1]], local[f[2]], local[f[3]]], mat, c));
+      }
+    }
+
+    function pushTube(mesh, p0, p1, r0, r1, segs, mat, cap0 = true, cap1 = true) {
+      const dir = vSub(p1, p0);
+      const len = Math.hypot(dir[0], dir[1], dir[2]);
+      if (len < 0.001) return;
+      const zAxis = [dir[0] / len, dir[1] / len, dir[2] / len];
+      const refUp = Math.abs(zAxis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const xAxis = vNorm(vCross(refUp, zAxis));
+      const yAxis = vNorm(vCross(zAxis, xAxis));
+
+      const ring0 = [], ring1 = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const ox = xAxis[0] * ca + yAxis[0] * sa;
+        const oy = xAxis[1] * ca + yAxis[1] * sa;
+        const oz = xAxis[2] * ca + yAxis[2] * sa;
+        ring0.push([p0[0] + ox * r0, p0[1] + oy * r0, p0[2] + oz * r0]);
+        ring1.push([p1[0] + ox * r1, p1[1] + oy * r1, p1[2] + oz * r1]);
+      }
+
+      const mid = [(p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5];
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        mesh.faces.push(makeFace([ring0[i], ring0[j], ring1[j], ring1[i]], mat, mid));
+      }
+      if (cap0 && r0 > 0.1) mesh.faces.push(makeFace(ring0.slice().reverse(), mat, mid));
+      if (cap1 && r1 > 0.1) mesh.faces.push(makeFace(ring1.slice(), mat, mid));
+    }
+
+    function pushRing(mesh, center, axis, majorR, minorR, majorSegs, minorSegs, mat) {
+      const zAxis = vNorm(axis);
+      const refUp = Math.abs(zAxis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const xAxis = vNorm(vCross(refUp, zAxis));
+      const yAxis = vNorm(vCross(zAxis, xAxis));
+
+      const grid = [];
+      for (let i = 0; i < majorSegs; i++) {
+        const th = (i / majorSegs) * Math.PI * 2;
+        const ct = Math.cos(th), st = Math.sin(th);
+        const radDir = [xAxis[0] * ct + yAxis[0] * st, xAxis[1] * ct + yAxis[1] * st, xAxis[2] * ct + yAxis[2] * st];
+        const rc = [center[0] + radDir[0] * majorR, center[1] + radDir[1] * majorR, center[2] + radDir[2] * majorR];
+        const minorRing = [];
+        for (let k = 0; k < minorSegs; k++) {
+          const ph = (k / minorSegs) * Math.PI * 2;
+          const cp = Math.cos(ph), sp = Math.sin(ph);
+          minorRing.push([
+            rc[0] + radDir[0] * (cp * minorR) + zAxis[0] * (sp * minorR),
+            rc[1] + radDir[1] * (cp * minorR) + zAxis[1] * (sp * minorR),
+            rc[2] + radDir[2] * (cp * minorR) + zAxis[2] * (sp * minorR)
+          ]);
+        }
+        grid.push({ ring: minorRing, center: rc });
+      }
+      for (let i = 0; i < majorSegs; i++) {
+        const j = (i + 1) % majorSegs;
+        for (let k = 0; k < minorSegs; k++) {
+          const l = (k + 1) % minorSegs;
+          mesh.faces.push(makeFace([grid[i].ring[k], grid[j].ring[k], grid[j].ring[l], grid[i].ring[l]], mat, grid[i].center));
+        }
+      }
+    }
+
+    function pushOctaBall(mesh, center, r, mat) {
+      const top = [center[0], center[1] + r, center[2]];
+      const bot = [center[0], center[1] - r, center[2]];
+      const ring = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        ring.push([center[0] + Math.cos(a) * r, center[1], center[2] + Math.sin(a) * r]);
+      }
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        mesh.faces.push(makeFace([top, ring[i], ring[j]], mat, center));
+        mesh.faces.push(makeFace([bot, ring[j], ring[i]], mat, center));
+      }
+    }
+
+    function buildVehicleModel() {
+      MESHES.length = 0;
+      GUIDE_LINES.length = 0;
+
+      const AXLE_Z = 82;
+      const WHEEL_X = 102;
+      const TIRE_R = 36;
+      const TIRE_W = 28;
+
+      // 1. メインシャーシ＆電装・モーター（参考構造）
+      const base = createMesh('chassis_base', [0, -14, 0], { isBase: true, subPriority: -10 });
+      pushBox(base, 0, -14, 0, 74, 6, 178, 'chassis');
+      pushBox(base, 39, -6, 0, 7, 13, 128, 'plasticDk', 0, 0, 0.25);
+      pushBox(base, -39, -6, 0, 7, 13, 128, 'plasticDk', 0, 0, -0.25);
+      pushBox(base, 0, 14, 0, 22, 4, 134, 'plasticDk');
+
+      [1, -1].forEach(end => {
+        pushBox(base, 0, -11, end * 98, 72, 5, 26, 'plasticDk', -end * 0.28, 0, 0);
+        pushBox(base, 0, -4, end * 112, 84, 9, 8, 'plastic', 0, 0, 0);
+        [-1, 1].forEach(side => {
+          pushBox(base, side * 24, -7, end * 102, 5, 10, 22, 'plasticDk', -end * 0.22, 0, 0);
+        });
+      });
+
+      // リアウィング＆ステー
+      [-1, 1].forEach(side => {
+        pushTube(base, [side * 18, 6, -90], [side * 18, 34, -104], 3, 2.5, 6, 'plasticDk');
+      });
+      pushBox(base, 0, 34, -106, 94, 4, 28, 'plasticDk', 0.22, 0, 0);
+      [-1, 1].forEach(side => {
+        pushBox(base, side * 47, 36, -106, 3, 16, 30, 'anodBlue', 0.22, 0, 0);
+      });
+
+      // ブラシレスモーター（冷却フィン付き）
+      pushTube(base, [-20, 4, -36], [-20, 4, 14], 13, 13, 14, 'anodBlue');
+      for (let z = -30; z <= 8; z += 7.5) {
+        pushRing(base, [-20, 4, z], [0, 0, 1], 13.4, 1.3, 14, 4, 'metal');
+      }
+      // ESC・バッテリー・サーボ
+      pushBox(base, -20, 2, 34, 24, 14, 28, 'plasticDk');
+      pushBox(base, -20, 11, 34, 18, 4, 20, 'anodRed');
+      pushBox(base, 20, 0, -4, 25, 17, 86, 'battery');
+      pushBox(base, 20, 9.5, -26, 27, 2.5, 8, 'plasticDk');
+      pushBox(base, 20, 9.5, 18, 27, 2.5, 8, 'plasticDk');
+      pushBox(base, -18, 2, 56, 18, 22, 24, 'plasticDk');
+      pushBox(base, -18, 4, 70, 5, 14, 4, 'metal');
+
+      // 2. センタードライブシャフト (PX9300-14)
+      const centerMesh = createMesh('center_shaft', [0, 42, 0], { subPriority: 4 });
+      pushTube(centerMesh, [0, 2, -AXLE_Z + 12], [0, 2, AXLE_Z - 12], 3.2, 3.2, 10, 'anodBlue');
+      pushTube(centerMesh, [0, 2, -10], [0, 2, 2], 14, 14, 14, 'brass');
+      pushTube(centerMesh, [0, 2, AXLE_Z - 18], [0, 2, AXLE_Z - 9], 5.5, 5.5, 10, 'metal');
+      pushTube(centerMesh, [0, 2, -AXLE_Z + 9], [0, 2, -AXLE_Z + 18], 5.5, 5.5, 10, 'metal');
+      GUIDE_LINES.push({ partId: 'center_shaft', p0: [0, 2, 0], exp: [0, 42, 0] });
+      LABEL_ANCHORS['center_shaft'] = { p0: [0, 4, 0], exp: [0, 42, 0], code: 'PX9300-14' };
+
+      // 3. 前後デフ (PX9300-07A) & ショックタワー (PX9300-05)
+      [1, -1].forEach(end => {
+        const z = end * AXLE_Z;
+        const diff = createMesh('diff_assy', [0, 14, end * 14], { subPriority: 2 });
+        pushBox(diff, 0, 1, z, 34, 24, 30, 'plasticDk');
+        pushBox(diff, 0, 13, z, 28, 6, 22, 'plastic');
+        pushTube(diff, [0, 2, z - end * 15], [0, 2, z - end * 23], 8, 6.5, 10, 'plasticDk');
+        [-1, 1].forEach(side => {
+          pushTube(diff, [side * 16, 0, z], [side * 24, 0, z], 6, 6.5, 10, 'metal');
+          pushBox(diff, side * 25.5, 0, z + 4.8, 5, 6, 2.2, 'metal');
+          pushBox(diff, side * 25.5, 0, z - 4.8, 5, 6, 2.2, 'metal');
+        });
+        GUIDE_LINES.push({ partId: 'diff_assy', p0: [0, 1, z], exp: [0, 14, end * 14] });
+        if (end === 1) LABEL_ANCHORS['diff_assy'] = { p0: [0, 12, z], exp: [0, 14, end * 14], code: 'PX9300-07A' };
+
+        const tower = createMesh('shock_tower', [0, 44, end * 6], { subPriority: 3 });
+        const tz = z - end * 8;
+        pushBox(tower, 0, 38, tz, 46, 8, 6, 'plastic');
+        pushBox(tower, -18, 22, tz, 10, 28, 6, 'plastic', 0, 0, -0.22);
+        pushBox(tower, 18, 22, tz, 10, 28, 6, 'plastic', 0, 0, 0.22);
+        pushBox(tower, 0, 22, tz, 16, 24, 5, 'plasticDk');
+        [-18, -12, 12, 18].forEach(xh => {
+          pushTube(tower, [xh, 39, tz - 3.6], [xh, 39, tz + 3.6], 2.2, 2.2, 8, 'metalDark');
+        });
+        [-1, 1].forEach(side => {
+          pushBox(tower, side * 24, 29, tz, 8, 9, 6, 'plastic');
+          pushTube(tower, [side * 16, 42, tz], [side * 16, 56, tz], 3.5, 3, 8, 'plasticDk');
+        });
+        GUIDE_LINES.push({ partId: 'shock_tower', p0: [0, 38, tz], exp: [0, 44, end * 6] });
+        if (end === 1) LABEL_ANCHORS['shock_tower'] = { p0: [0, 48, tz], exp: [0, 44, end * 6], code: 'PX9300-05' };
+      });
+
+      // 4. ステアリングタイロッド (PX9300-03)
+      const steer = createMesh('steering_rod', [0, 14, -26], { subPriority: 6 });
+      const sz = AXLE_Z - 16;
+      pushBox(steer, 0, 3, sz, 40, 4.5, 8, 'plasticPk');
+      [-1, 1].forEach(side => {
+        pushTube(steer, [side * 20, -4, sz], [side * 20, 10, sz], 4.5, 4.5, 8, 'metalDark');
+        const pIn = [side * 20, 3, sz];
+        const pOut = [side * 76, 3, AXLE_Z - 13];
+        pushTube(steer, pIn, pOut, 2.4, 2.4, 8, 'plasticPk');
+        pushTube(steer, [pIn[0], pIn[1] - 2.6, pIn[2]], [pIn[0], pIn[1] + 2.6, pIn[2]], 4.2, 4.2, 8, 'plasticPk');
+        pushTube(steer, [pOut[0], pOut[1] - 2.6, pOut[2]], [pOut[0], pOut[1] + 2.6, pOut[2]], 4.2, 4.2, 8, 'plasticPk');
+      });
+      pushTube(steer, [-18, 4, 70], [-20, 3, sz], 2.1, 2.1, 6, 'metal');
+      GUIDE_LINES.push({ partId: 'steering_rod', p0: [0, 3, sz], exp: [0, 14, -26] });
+      LABEL_ANCHORS['steering_rod'] = { p0: [48, 3, sz + 1.5], exp: [0, 14, -26], code: 'PX9300-03' };
+
+      // 5. 四輪独立サスペンション・駆動・ホイール＆タイヤ
+      [1, -1].forEach(end => {
+        const isFront = end === 1;
+        const zAxle = end * AXLE_Z;
+        const tz = zAxle - end * 8;
+
+        [-1, 1].forEach(side => {
+          // ロアアーム (PX9300-12)
+          const expArm = [side * 34, -24, 0];
+          const arm = createMesh('lower_arm', expArm, { subPriority: 1 });
+          pushTube(arm, [side * 19, -12, zAxle + 16], [side * 72, -12, zAxle + 7], 4.2, 3.6, 6, 'plastic');
+          pushTube(arm, [side * 19, -12, zAxle - 16], [side * 72, -12, zAxle - 7], 4.2, 3.6, 6, 'plastic');
+          pushTube(arm, [side * 19, -12, zAxle - 19], [side * 19, -12, zAxle + 19], 3.8, 3.8, 8, 'plasticDk');
+          pushBox(arm, side * 73, -12, zAxle, 10, 6.5, 18, 'plastic');
+          pushBox(arm, side * 48, -12, zAxle, 6, 4.5, 18, 'plastic');
+          pushBox(arm, side * 56, -7, zAxle - end * 3, 10, 7, 6, 'plastic');
+          GUIDE_LINES.push({ partId: 'lower_arm', p0: [side * 46, -12, zAxle], exp: expArm });
+          if (isFront && side === 1) LABEL_ANCHORS['lower_arm'] = { p0: [52, -12, zAxle + 8], exp: expArm, code: 'PX9300-12' };
+
+          // アッパーリンク (PX9300-04)
+          const expUpper = [side * 42, 34, 0];
+          const upper = createMesh('upper_link', expUpper, { subPriority: 5 });
+          const uIn = [side * 24, 29, tz];
+          const uOut = [side * 74, 15, zAxle - end * 2];
+          pushTube(upper, uIn, uOut, 3.2, 3.2, 6, 'plasticGr');
+          [uIn, uOut].forEach(pt => {
+            pushTube(upper, [pt[0], pt[1], pt[2] - 3.6], [pt[0], pt[1], pt[2] + 3.6], 5.6, 5.6, 10, 'plasticGr');
+            pushTube(upper, [pt[0], pt[1], pt[2] - 4.4], [pt[0], pt[1], pt[2] + 4.4], 2.5, 2.5, 8, 'metal');
+          });
+          GUIDE_LINES.push({ partId: 'upper_link', p0: [side * 49, 22, zAxle - end * 4], exp: expUpper });
+          if (isFront && side === 1) LABEL_ANCHORS['upper_link'] = { p0: [49, 22, zAxle - 5], exp: expUpper, code: 'PX9300-04' };
+
+          // ドライブシャフト / ドッグボーン (P88013)
+          const expShaft = [side * 60, 4, 0];
+          const shaft = createMesh('drive_shaft', expShaft, { subPriority: 7 });
+          const sIn = [side * 24, 0, zAxle];
+          const sOut = [side * 75, 0, zAxle];
+          pushTube(shaft, sIn, sOut, 2.2, 2.2, 8, 'chrome');
+          [sIn, sOut].forEach(pt => {
+            pushOctaBall(shaft, pt, 4.4, 'metal');
+            pushTube(shaft, [pt[0], pt[1], pt[2] - 6.2], [pt[0], pt[1], pt[2] + 6.2], 1.3, 1.3, 6, 'chrome');
+          });
+          GUIDE_LINES.push({ partId: 'drive_shaft', p0: [side * 50, 0, zAxle], exp: expShaft });
+          if (isFront && side === 1) LABEL_ANCHORS['drive_shaft'] = { p0: [50, 2, zAxle], exp: expShaft, code: 'P88013' };
+
+          // ハブキャリア (PX9300-10 / PX9300-11)
+          const hubId = isFront ? 'front_hub' : 'rear_hub';
+          const expHub = [side * 86, 0, 0];
+          const hub = createMesh(hubId, expHub, { subPriority: 6 });
+          pushTube(hub, [side * 69, 0, zAxle], [side * 83, 0, zAxle], 10.5, 10.5, 12, 'plastic');
+          pushBox(hub, side * 75, 12, zAxle, 12, 8, 12, 'plastic');
+          pushBox(hub, side * 75, -11, zAxle, 12, 8, 14, 'plastic');
+          if (isFront) {
+            pushBox(hub, side * 75, 3, zAxle - 10, 9, 6, 12, 'plastic');
+            pushTube(hub, [side * 76, 3, zAxle - 13], [side * 76, 7, zAxle - 13], 3.2, 3.2, 8, 'metal');
+          }
+          GUIDE_LINES.push({ partId: hubId, p0: [side * 76, 0, zAxle], exp: expHub });
+          if (side === 1) LABEL_ANCHORS[hubId] = { p0: [76, 12, zAxle], exp: expHub, code: isFront ? 'PX9300-10' : 'PX9300-11' };
+
+          // ホイールアクスル＆受けカップ (P88015)
+          const expAxle = [side * 108, 0, 0];
+          const axle = createMesh('wheel_axle', expAxle, { subPriority: 8 });
+          pushTube(axle, [side * 70, 0, zAxle], [side * 79, 0, zAxle], 6.4, 6.0, 10, 'metal');
+          pushBox(axle, side * 68, 0, zAxle + 4.8, 4.5, 6, 2.2, 'metal');
+          pushBox(axle, side * 68, 0, zAxle - 4.8, 4.5, 6, 2.2, 'metal');
+          pushTube(axle, [side * 80, 0, zAxle], [side * 84, 0, zAxle], 7.8, 7.8, 10, 'metalDark');
+          pushTube(axle, [side * 85, 0, zAxle], [side * 91, 0, zAxle], 8.2, 8.2, 6, 'anodBlue');
+          pushTube(axle, [side * 91, 0, zAxle], [side * 108, 0, zAxle], 3.2, 3.2, 8, 'chrome');
+          GUIDE_LINES.push({ partId: 'wheel_axle', p0: [side * 86, 0, zAxle], exp: expAxle });
+          if (isFront && side === 1) LABEL_ANCHORS['wheel_axle'] = { p0: [92, 0, zAxle], exp: expAxle, code: 'P88015' };
+
+          // ショックアブソーバー / ダンパー (PX9300-01)
+          const expShock = [side * 36, 48, 0];
+          const shock = createMesh('shock_absorber', expShock, { subPriority: 6 });
+          const shTop = [side * 18, 39, tz];
+          const shBot = [side * 56, -7, zAxle - end * 3];
+          const shVec = vSub(shBot, shTop);
+          const shPt = t => [shTop[0] + shVec[0] * t, shTop[1] + shVec[1] * t, shTop[2] + shVec[2] * t];
+          pushTube(shock, [shTop[0], shTop[1], shTop[2] - 3], [shTop[0], shTop[1], shTop[2] + 3], 4.2, 4.2, 8, 'plasticDk');
+          pushTube(shock, [shBot[0], shBot[1], shBot[2] - 3], [shBot[0], shBot[1], shBot[2] + 3], 4.2, 4.2, 8, 'plasticDk');
+          pushTube(shock, shPt(0.06), shPt(0.56), 5.6, 5.6, 10, 'anodBlue');
+          pushTube(shock, shPt(0.18), shPt(0.24), 7.2, 7.2, 10, 'metal');
+          pushTube(shock, shPt(0.52), shPt(0.94), 2.0, 2.0, 8, 'chrome');
+          const shAxis = vNorm(shVec);
+          for (let c = 0; c < 6; c++) {
+            const t = 0.28 + (c / 5) * 0.56;
+            pushRing(shock, shPt(t), shAxis, 6.8, 1.35, 10, 4, 'spring');
+          }
+          GUIDE_LINES.push({ partId: 'shock_absorber', p0: shPt(0.4), exp: expShock });
+          if (isFront && side === 1) LABEL_ANCHORS['shock_absorber'] = { p0: shPt(0.32), exp: expShock, code: 'PX9300-01' };
+
+          // タイヤ＆ホイール（18分割円筒・立体ブロックトレッド・6本スポーク・六角ナット）
+          const expTire = [side * 128, 0, 0];
+          const tire = createMesh('tires', expTire, { isTire: true, subPriority: 10 });
+          const xIn = side * (WHEEL_X - TIRE_W * 0.5);
+          const xOut = side * (WHEEL_X + TIRE_W * 0.5);
+          const xMid = side * WHEEL_X;
+
+          pushTube(tire, [xIn, 0, zAxle], [xOut, 0, zAxle], TIRE_R, TIRE_R, 18, 'rubber');
+          for (let t = 0; t < 18; t++) {
+            const ang = (t / 18) * Math.PI * 2;
+            const cy = Math.cos(ang) * (TIRE_R + 1.2);
+            const cz = zAxle + Math.sin(ang) * (TIRE_R + 1.2);
+            const stagger = (t % 2 === 0) ? 4.2 : -4.2;
+            pushBox(tire, xMid + side * stagger, cy, cz, 12, 3.2, 5.2, 'rubberDk', ang, 0, 0);
+          }
+          pushRing(tire, [xOut - side * 1.5, 0, zAxle], [1, 0, 0], 21.5, 2.8, 14, 4, 'rimDark');
+          pushTube(tire, [xOut - side * 10, 0, zAxle], [xOut - side * 3, 0, zAxle], 20, 20, 12, 'rimDark');
+          for (let s = 0; s < 6; s++) {
+            const a = (s / 6) * Math.PI * 2;
+            pushTube(
+              tire,
+              [xOut - side * 2.5, 0, zAxle],
+              [xOut - side * 2.5, Math.cos(a) * 19.5, zAxle + Math.sin(a) * 19.5],
+              2.6, 2.2, 6, 'rim'
+            );
+          }
+          pushTube(tire, [xOut - side * 4, 0, zAxle], [xOut + side * 0.5, 0, zAxle], 6.5, 6.5, 6, 'metal');
+          pushTube(tire, [xOut + side * 0.5, 0, zAxle], [xOut + side * 3.5, 0, zAxle], 3.8, 3.4, 6, 'anodBlue');
+          GUIDE_LINES.push({ partId: 'tires', p0: [xMid, 0, zAxle], exp: expTire, isTire: true });
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 4. ビューア状態 & レンダラー（3光源シェーディング・接地影・引き出しラベル）
+     * =========================================================================
+     */
+    const state = {
+      theme: 'cad-light',
+      selectedId: null,
+      hoveredId: null,
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      xray: false,
+      showEdges: true,
+      showLabels: true,
+      drawerOpen: false,
+      drawerTab: 'parts',
+      focusMode: false,
+      checklist: {},
+      // カメラ状態
+      yaw: -0.66,
+      pitch: 0.42,
+      dist: 340,
+      target: [0, 0, 0],
+      // ドロワー展開時の投影中心オフセット（モデルが右パネルに隠れないように）
+      centerOffsetX: 0,
+      centerOffsetTarget: 0,
+      anim: null
+    };
+
+    const canvas = document.getElementById('cadCanvas');
+    const ctx = canvas.getContext('2d');
+    let vpW = window.innerWidth, vpH = window.innerHeight, dpr = 1;
+    let pickBuffer = [];
+
+    // 3光源ベクトル（正規化済み）
+    const KEY_LIGHT  = vNorm([0.52, 0.78, 0.44]);
+    const FILL_LIGHT = vNorm([-0.68, 0.32, -0.35]);
+    const RIM_LIGHT  = vNorm([-0.22, 0.40, -0.88]);
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    /**
+     * 画面サイズに対して車体が約65〜72%に収まる最適カメラ距離を計算
+     */
+    function computeFitDist() {
+      const aspect = vpW / Math.max(1, vpH);
+      if (aspect >= 1.2) return 310;
+      if (aspect >= 0.85) return 360;
+      return 430;
+    }
+
+    function projectWorld(wx, wy, wz) {
+      const dx = wx - state.target[0];
+      const dy = wy - state.target[1];
+      const dz = wz - state.target[2];
+
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const x1 = dx * cy - dz * sy;
+      const z1 = dx * sy + dz * cy;
+
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const y2 = dy * cp - z1 * sp;
+      const z2 = dy * sp + z1 * cp;
+
+      const zCam = state.dist + z2;
+      if (zCam < 40) return null;
+
+      const focal = Math.min(vpW, vpH) * 1.18;
+      const scale = focal / zCam;
+      return {
+        x: vpW * 0.5 + state.centerOffsetX + x1 * scale,
+        y: vpH * 0.5 - y2 * scale,
+        z: zCam
+      };
+    }
+
+    function rotateNormalToCam(nx, ny, nz) {
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const x1 = nx * cy - nz * sy;
+      const z1 = nx * sy + nz * cy;
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+      const y2 = ny * cp - z1 * sp;
+      const z2 = ny * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    /**
+     * 背景グラデーション・方眼グリッド・接地ドロップシャドウを描画
+     */
+    function drawBackdropAndFloor(theme) {
+      const grad = ctx.createRadialGradient(
+        vpW * 0.5 + state.centerOffsetX, vpH * 0.44, Math.min(vpW, vpH) * 0.08,
+        vpW * 0.5 + state.centerOffsetX, vpH * 0.5, Math.max(vpW, vpH) * 0.78
+      );
+      grad.addColorStop(0, theme.bgTop);
+      grad.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, vpW, vpH);
+
+      const yFloor = -36;
+      ctx.lineWidth = 1;
+      for (let i = -210; i <= 210; i += 30) {
+        const isMajor = (i % 60 === 0);
+        ctx.strokeStyle = isMajor ? theme.gridMajor : theme.gridMinor;
+        const a = projectWorld(i, yFloor, -210);
+        const b = projectWorld(i, yFloor, 210);
+        if (a && b) {
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        const c = projectWorld(-210, yFloor, i);
+        const d = projectWorld(210, yFloor, i);
+        if (c && d) {
+          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+        }
+      }
+
+      // 接地ドロップシャドウ（柔らかな楕円投影で立体感を強化）
+      const sc = projectWorld(0, yFloor + 0.5, 0);
+      const sx = projectWorld(126, yFloor + 0.5, 0);
+      const sz = projectWorld(0, yFloor + 0.5, 118);
+      if (sc && sx && sz) {
+        const rx = Math.max(40, Math.hypot(sx.x - sc.x, sx.y - sc.y));
+        const ry = Math.max(24, Math.hypot(sz.x - sc.x, sz.y - sc.y) * 0.58);
+        const sg = ctx.createRadialGradient(sc.x, sc.y, 10, sc.x, sc.y, Math.max(rx, ry));
+        sg.addColorStop(0, `rgba(${theme.shadowRgb}, ${theme.shadowAlpha})`);
+        sg.addColorStop(1, `rgba(${theme.shadowRgb}, 0)`);
+        ctx.save();
+        ctx.translate(sc.x, sc.y);
+        ctx.scale(1, clamp(ry / rx, 0.35, 1));
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // FRONT方向指標
+      const f0 = projectWorld(0, yFloor, 134);
+      const f1 = projectWorld(0, yFloor, 166);
+      if (f0 && f1) {
+        ctx.strokeStyle = theme.frontColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(f0.x, f0.y); ctx.lineTo(f1.x, f1.y); ctx.stroke();
+        ctx.fillStyle = theme.frontColor;
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('▲ FRONT', f1.x, f1.y + 13);
+      }
+    }
+
+    /**
+     * 左側 XYZ座標ミニギズモ
+     */
+    function drawGizmo(theme) {
+      const ox = 36;
+      const oy = vpH - 42;
+      const axes = [
+        { vec: [1, 0, 0], color: '#ef4444', label: 'X' },
+        { vec: [0, 1, 0], color: '#22c55e', label: 'Y' },
+        { vec: [0, 0, 1], color: '#0284c7', label: 'Z' }
+      ];
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      axes.forEach(ax => {
+        const rv = rotateNormalToCam(ax.vec[0], ax.vec[1], ax.vec[2]);
+        const ex = ox + rv[0] * 20;
+        const ey = oy - rv[1] * 20;
+        ctx.strokeStyle = ax.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = theme.gizmoText;
+        ctx.fillText(ax.label, ox + rv[0] * 28, oy - rv[1] * 28);
+      });
+    }
+
+    function drawGuideLines(exp, theme) {
+      if (exp < 0.02) return;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      for (const g of GUIDE_LINES) {
+        const p0 = projectWorld(g.p0[0], g.p0[1], g.p0[2]);
+        const p1 = projectWorld(g.p0[0] + g.exp[0] * exp, g.p0[1] + g.exp[1] * exp, g.p0[2] + g.exp[2] * exp);
+        if (!p0 || !p1) continue;
+        const isSel = g.partId === state.selectedId;
+        ctx.strokeStyle = isSel ? theme.edgeSelColor : theme.gridMajor;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    /**
+     * 選択パーツ／主要パーツの引き出し線型番ラベル
+     */
+    function drawCalloutLabels(exp, theme) {
+      if (!state.showLabels) return;
+      const targets = state.selectedId
+        ? [state.selectedId]
+        : ['drive_shaft', 'upper_link', 'lower_arm', 'front_hub'];
+
+      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      ctx.textBaseline = 'middle';
+
+      targets.forEach((pid, idx) => {
+        const anc = LABEL_ANCHORS[pid];
+        if (!anc) return;
+        const p = projectWorld(
+          anc.p0[0] + anc.exp[0] * exp,
+          anc.p0[1] + anc.exp[1] * exp,
+          anc.p0[2] + anc.exp[2] * exp
+        );
+        if (!p) return;
+
+        const isSel = pid === state.selectedId;
+        const offX = (pid === 'lower_arm' || pid === 'drive_shaft') ? 46 : (idx % 2 === 0 ? 40 : -46);
+        const offY = (pid === 'lower_arm') ? 32 : -26 - (idx % 2) * 14;
+        const lx = clamp(p.x + offX, 58, vpW - 82);
+        const ly = clamp(p.y + offY, 56, vpH - 72);
+
+        // 引き出し線とアンカードット
+        ctx.strokeStyle = isSel ? '#ea580c' : theme.edgeColor;
+        ctx.lineWidth = isSel ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+
+        ctx.fillStyle = isSel ? '#ea580c' : '#0284c7';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isSel ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tw = ctx.measureText(anc.code).width + 10;
+        const bh = 18;
+        ctx.fillStyle = isSel ? '#ea580c' : theme.labelBg;
+        ctx.strokeStyle = isSel ? '#fff' : theme.edgeColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(lx - tw * 0.5, ly - bh * 0.5, tw, bh, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isSel ? '#ffffff' : theme.labelFg;
+        ctx.textAlign = 'center';
+        ctx.fillText(anc.code, lx, ly + 0.5);
+      });
+    }
+
+    function render() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const theme = THEMES[state.theme] || THEMES['cad-light'];
+      const exp = state.explodeCurrent;
+
+      drawBackdropAndFloor(theme);
+      drawGuideLines(exp, theme);
+
+      const drawList = [];
+
+      for (let m = 0; m < MESHES.length; m++) {
+        const mesh = MESHES[m];
+        const isSel = mesh.partId === state.selectedId;
+        const isHov = mesh.partId === state.hoveredId;
+        const isDimmedByXray = state.xray && !isSel && (state.selectedId ? true : (mesh.isTire || mesh.isBase));
+
+        const alpha = isDimmedByXray ? 0.16 : 1.0;
+        const pickable = !isDimmedByXray;
+
+        const ox = mesh.exp[0] * exp;
+        const oy = mesh.exp[1] * exp;
+        const oz = mesh.exp[2] * exp;
+
+        const faces = mesh.faces;
+        for (let f = 0; f < faces.length; f++) {
+          const face = faces[f];
+          const verts = face.verts;
+          const n = face.normal;
+
+          const proj = new Array(verts.length);
+          let clipped = false;
+          let zSum = 0;
+          for (let v = 0; v < verts.length; v++) {
+            const p = projectWorld(verts[v][0] + ox, verts[v][1] + oy, verts[v][2] + oz);
+            if (!p) { clipped = true; break; }
+            proj[v] = p;
+            zSum += p.z;
+          }
+          if (clipped) continue;
+
+          const nc = rotateNormalToCam(n[0], n[1], n[2]);
+          if (nc[2] > 0.08) continue;
+
+          const mat = MATERIALS[face.mat] || MATERIALS.plastic;
+          const ndKey  = Math.max(0, vDot(n, KEY_LIGHT));
+          const ndFill = Math.max(0, vDot(n, FILL_LIGHT));
+          const ndRim  = Math.max(0, vDot(n, RIM_LIGHT));
+          const spec = Math.pow(Math.max(0, -nc[2]), mat.shin * 0.38) * mat.spec * ndKey;
+
+          const lum = theme.ambient + ndKey * theme.keyInt + ndFill * theme.fillInt + ndRim * theme.rimInt;
+          const tBoost = mat.isTireMat ? theme.tireBoost : 1.0;
+
+          let r = mat.rgb[0] * lum * tBoost + 255 * spec;
+          let g = mat.rgb[1] * lum * tBoost + 255 * spec;
+          let b = mat.rgb[2] * lum * tBoost + 255 * spec;
+
+          // 選択ハイライト（頂点拡大なし・高視認CADオレンジ）
+          if (isSel) {
+            const sh = 0.56 + ndKey * 0.42;
+            r = r * 0.22 + 249 * sh;
+            g = g * 0.22 + 115 * sh;
+            b = b * 0.22 + 22 * sh;
+          } else if (isHov) {
+            r = r * 0.58 + 56 * 0.42;
+            g = g * 0.58 + 189 * 0.42;
+            b = b * 0.58 + 248 * 0.42;
+          }
+
+          drawList.push({
+            partId: mesh.partId,
+            pickable,
+            pts: proj,
+            z: zSum / verts.length - mesh.subPriority * 0.05,
+            fill: `rgba(${Math.min(255, Math.round(r))},${Math.min(255, Math.round(g))},${Math.min(255, Math.round(b))},${alpha})`,
+            stroke: isSel
+              ? theme.edgeSelColor
+              : isHov
+                ? theme.edgeHovColor
+                : state.showEdges
+                  ? theme.edgeColor
+                  : null,
+            lw: isSel ? 1.25 : isHov ? 1.15 : (alpha < 0.5 ? 0.35 : 0.65),
+            strokeAlpha: isDimmedByXray ? 0.25 : 1.0
+          });
+        }
+      }
+
+      drawList.sort((a, b) => b.z - a.z);
+      pickBuffer = drawList;
+
+      for (let i = 0; i < drawList.length; i++) {
+        const d = drawList[i];
+        const pts = d.pts;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.closePath();
+        ctx.fillStyle = d.fill;
+        ctx.fill();
+        if (d.stroke) {
+          ctx.globalAlpha = d.strokeAlpha;
+          ctx.strokeStyle = d.stroke;
+          ctx.lineWidth = d.lw;
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+        }
+      }
+
+      drawCalloutLabels(exp, theme);
+      drawGizmo(theme);
+    }
+
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const hit = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+        if (hit) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pickPart(x, y) {
+      for (let i = pickBuffer.length - 1; i >= 0; i--) {
+        const p = pickBuffer[i];
+        if (!p.pickable) continue;
+        if (pointInPoly(x, y, p.pts)) return p.partId;
+      }
+      return null;
+    }
+
+    /**
+     * =========================================================================
+     * 5. 統一 Pointer Events（ドラッグ/パン/2本指ピンチ/精密タップ）
+     * =========================================================================
+     */
+    function setupPointerControls() {
+      const pointers = new Map();
+      let primaryId = null;
+      let lastX = 0, lastY = 0;
+      let movedDist = 0;
+      let pinchStartDist = 0;
+      let pinchStartCamDist = 340;
+      let isPanning = false;
+      const tt = document.getElementById('tooltip');
+
+      function updateTooltip(partId, x, y) {
+        if (!partId || state.focusMode) {
+          tt.style.display = 'none';
+          return;
+        }
+        const p = PARTS.find(item => item.id === partId);
+        if (!p) return;
+        document.getElementById('ttName').textContent = p.name;
+        document.getElementById('ttCode').textContent = p.code;
+        tt.style.display = 'block';
+        const tw = tt.offsetWidth || 160;
+        const th = tt.offsetHeight || 40;
+        tt.style.left = `${clamp(x + 14, 8, vpW - tw - 8)}px`;
+        tt.style.top = `${clamp(y - th - 10, 8, vpH - th - 8)}px`;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        state.anim = null;
+
+        if (pointers.size === 1) {
+          primaryId = e.pointerId;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          movedDist = 0;
+          isPanning = (e.button === 2 || e.shiftKey);
+          canvas.classList.add('dragging');
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchStartCamDist = state.dist;
+          movedDist = 999;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (pointers.has(e.pointerId)) {
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 2) {
+            const pts = Array.from(pointers.values());
+            const cur = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (pinchStartDist > 10) {
+              state.dist = clamp(pinchStartCamDist * (pinchStartDist / cur), 140, 820);
+            }
+            updateTooltip(null, 0, 0);
+            return;
+          }
+          if (e.pointerId === primaryId) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            movedDist += Math.hypot(dx, dy);
+            if (isPanning) {
+              const panScale = state.dist * 0.0014;
+              const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+              state.target[0] -= dx * cy * panScale;
+              state.target[2] += dx * sy * panScale;
+              state.target[1] += dy * panScale;
+            } else {
+              state.yaw -= dx * 0.008;
+              state.pitch = clamp(state.pitch + dy * 0.008, -1.45, 1.45);
+            }
+            lastX = e.clientX;
+            lastY = e.clientY;
+            updateTooltip(null, 0, 0);
+          }
+          return;
+        }
+
+        if (e.pointerType === 'mouse') {
+          const hit = pickPart(e.clientX, e.clientY);
+          state.hoveredId = hit;
+          canvas.classList.toggle('pointing', !!hit);
+          updateTooltip(hit, e.clientX, e.clientY);
+        }
+      });
+
+      function onEnd(e) {
+        pointers.delete(e.pointerId);
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (e.pointerId === primaryId && pointers.size === 0) {
+          canvas.classList.remove('dragging');
+          if (movedDist < 6) {
+            const hit = pickPart(e.clientX, e.clientY);
+            if (hit) selectPart(hit, true);
+            else {
+              state.selectedId = null;
+              document.getElementById('quickCard').classList.remove('show');
+              updatePartRowSelection();
+            }
+          }
+          primaryId = null;
+          isPanning = false;
+        }
+      }
+
+      canvas.addEventListener('pointerup', onEnd);
+      canvas.addEventListener('pointercancel', onEnd);
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.anim = null;
+        state.dist = clamp(state.dist * (e.deltaY < 0 ? 0.9 : 1.12), 140, 820);
+      }, { passive: false });
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI連携・パネル最小化・交換リスト
+     * =========================================================================
+     */
+    const PRESETS = {
+      iso:   { yaw: -0.66, pitch: 0.42, target: [0, 0, 0] },
+      front: { yaw: 0.0,   pitch: 0.12, target: [0, 0, 0] },
+      side:  { yaw: -1.57, pitch: 0.10, target: [0, 0, 0] },
+      top:   { yaw: 0.0,   pitch: 1.44, target: [0, 0, 0] }
+    };
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+      state.anim = {
+        yaw: p.yaw,
+        pitch: p.pitch,
+        dist: computeFitDist(),
+        target: p.target.slice()
+      };
+    }
+
+    function setTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      state.theme = themeKey;
+      document.documentElement.setAttribute('data-theme', themeKey);
+      document.querySelectorAll('[data-theme-set]').forEach(b => {
+        b.classList.toggle('active', b.dataset.themeSet === themeKey);
+      });
+    }
+
+    function trustClass(trust) {
+      if (trust === 'confirmed') return 'trust-badge trust-confirmed';
+      if (trust === 'check') return 'trust-badge trust-check';
+      return 'trust-badge trust-ref';
+    }
+
+    function updatePartRowSelection() {
+      document.querySelectorAll('.part-row').forEach(el => {
+        el.classList.toggle('selected', el.dataset.partId === state.selectedId);
+      });
+    }
+
+    function selectPart(partId, showQuick = true) {
+      state.selectedId = partId;
+      updatePartRowSelection();
+      const part = PARTS.find(p => p.id === partId);
+      if (!part) return;
+
+      if (showQuick && !state.focusMode) {
+        document.getElementById('qcCode').textContent = part.code;
+        const tb = document.getElementById('qcTrust');
+        tb.className = trustClass(part.trust);
+        tb.textContent = part.trustLabel;
+        document.getElementById('qcName').textContent = part.name;
+        document.getElementById('qcDesc').textContent = part.desc;
+        const isRef = part.trust === 'ref';
+        const addBtn = document.getElementById('qcAddBtn');
+        const copyBtn = document.getElementById('qcCopyBtn');
+        addBtn.disabled = isRef;
+        copyBtn.disabled = isRef;
+        addBtn.style.opacity = isRef ? '0.4' : '1';
+        copyBtn.style.opacity = isRef ? '0.4' : '1';
+        document.getElementById('quickCard').classList.add('show');
+      }
+    }
+
+    function setDrawerOpen(open, tabName) {
+      state.drawerOpen = open;
+      const drawer = document.getElementById('drawer');
+      drawer.classList.toggle('open', open);
+      if (tabName) switchTab(tabName);
+      // デスクトップでドロワー展開時は、モデル中心を左側の可視領域中央へオフセット
+      state.centerOffsetTarget = (open && vpW > 900) ? -145 : 0;
+    }
+
+    function switchTab(name) {
+      state.drawerTab = name;
+      document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.dpane').forEach(p => p.classList.toggle('active', p.id === `pane-${name}`));
+    }
+
+    function renderPartsList() {
+      const cats = ['フロント足回り', 'リア足回り', '駆動系・センター', '参考構造'];
+      const wrap = document.getElementById('pane-parts');
+      wrap.innerHTML = cats.map(cat => {
+        const rows = PARTS.filter(p => p.category === cat).map(p => `
+          <button class="part-row ${p.id === state.selectedId ? 'selected' : ''}" data-part-id="${p.id}">
+            <div class="part-row-left">
+              <span class="swatch" style="background:${p.swatch};"></span>
+              <span class="part-row-name">${p.name}</span>
+            </div>
+            <span class="part-row-code mono">${p.code}</span>
+          </button>
+        `).join('');
+        return `<div class="sec-title">${cat}</div>${rows}`;
+      }).join('');
+
+      wrap.querySelectorAll('.part-row').forEach(btn => {
+        btn.addEventListener('click', () => selectPart(btn.dataset.partId, true));
+      });
+    }
+
+    function renderSymptoms() {
+      const wrap = document.getElementById('pane-symptoms');
+      wrap.innerHTML = SYMPTOMS.map((s, i) => `
+        <button class="sym-card" data-idx="${i}">
+          <div class="sym-title">${s.title}</div>
+          <div class="sym-code mono">${s.code}</div>
+          <div class="sym-desc">${s.desc}</div>
+        </button>
+      `).join('');
+
+      wrap.querySelectorAll('.sym-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SYMPTOMS[Number(btn.dataset.idx)];
+          if (!s) return;
+          selectPart(s.partId, true);
+          if (state.explodeTarget < 0.45) setExplodePct(50);
+        });
+      });
+    }
+
+    function addChecklist(id) {
+      state.checklist[id] = (state.checklist[id] || 0) + 1;
+      renderChecklist();
+      const p = PARTS.find(x => x.id === id);
+      showToast(`${p ? p.code : id} を追加しました`);
+    }
+
+    function modChecklist(id, d) {
+      const next = (state.checklist[id] || 0) + d;
+      if (next <= 0) delete state.checklist[id];
+      else state.checklist[id] = next;
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const entries = Object.entries(state.checklist);
+      const total = entries.reduce((sum, [, q]) => sum + q, 0);
+      document.getElementById('topBadge').textContent = total;
+      document.getElementById('tabBadge').textContent = total;
+
+      const wrap = document.getElementById('pane-list');
+      let html = `
+        <div class="preset-card">
+          破損報告のあった <strong>P88013</strong> と <strong>PX9300-04</strong> をまとめて追加できます。
+          <button id="btnAddPair" class="btn btn-orange" style="width:100%;margin-top:6px;">P88013 ＋ PX9300-04 をセット追加</button>
+        </div>
+      `;
+
+      if (entries.length === 0) {
+        html += `<div class="empty-box">交換リストは空です。<br>3Dパーツをクリックして「交換リストに追加」を押してください。</div>`;
+      } else {
+        html += entries.map(([id, q]) => {
+          const p = PARTS.find(x => x.id === id);
+          if (!p) return '';
+          return `
+            <div class="check-row">
+              <div class="check-info" data-jump="${p.id}">
+                <div class="check-code mono">${p.code}</div>
+                <div class="check-name">${p.name}</div>
+              </div>
+              <div class="qty-box">
+                <button class="btn qty-btn" data-mod="${p.id}" data-d="-1">−</button>
+                <span class="mono" style="font-size:11.5px;min-width:16px;text-align:center;">${q}</span>
+                <button class="btn qty-btn" data-mod="${p.id}" data-d="1">＋</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        html += `
+          <div style="display:flex;gap:5px;margin-top:8px;">
+            <button id="btnCopyAll" class="btn active" style="flex:1;">型番を一括コピー</button>
+            <button id="btnClearAll" class="btn">クリア</button>
+          </div>
+        `;
+      }
+      wrap.innerHTML = html;
+
+      document.getElementById('btnAddPair').addEventListener('click', () => {
+        state.checklist['drive_shaft'] = state.checklist['drive_shaft'] || 1;
+        state.checklist['upper_link'] = state.checklist['upper_link'] || 1;
+        renderChecklist();
+        showToast('P88013 と PX9300-04 をセット追加しました');
+      });
+
+      wrap.querySelectorAll('[data-jump]').forEach(el => {
+        el.addEventListener('click', () => selectPart(el.dataset.jump, true));
+      });
+      wrap.querySelectorAll('[data-mod]').forEach(el => {
+        el.addEventListener('click', () => modChecklist(el.dataset.mod, Number(el.dataset.d)));
+      });
+      const copyBtn = document.getElementById('btnCopyAll');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const text = Object.keys(state.checklist).map(id => {
+            const p = PARTS.find(x => x.id === id);
+            return p ? p.code : '';
+          }).filter(Boolean).join(' ');
+          copyText(text);
+        });
+      }
+      const clearBtn = document.getElementById('btnClearAll');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          state.checklist = {};
+          renderChecklist();
+        });
+      }
+    }
+
+    function setExplodePct(pctVal) {
+      const clamped = clamp(Math.round(pctVal), 0, 100);
+      state.explodeTarget = clamped / 100;
+      document.getElementById('explodeSlider').value = clamped;
+      document.getElementById('explodePct').textContent = `${clamped}%`;
+      document.getElementById('explodePillPct').textContent = `${clamped}%`;
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`コピーしました: ${text}`);
+      } catch (_) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function initEvents() {
+      // 背景テーマ切替
+      document.querySelectorAll('[data-theme-set]').forEach(btn => {
+        btn.addEventListener('click', () => setTheme(btn.dataset.themeSet));
+      });
+
+      // 右上ボタン
+      document.getElementById('btnToggleParts').addEventListener('click', () => {
+        if (state.drawerOpen && state.drawerTab === 'parts') setDrawerOpen(false);
+        else setDrawerOpen(true, 'parts');
+      });
+      document.getElementById('btnToggleList').addEventListener('click', () => {
+        if (state.drawerOpen && state.drawerTab === 'list') setDrawerOpen(false);
+        else setDrawerOpen(true, 'list');
+      });
+      document.getElementById('btnFocusMode').addEventListener('click', (e) => {
+        state.focusMode = !state.focusMode;
+        document.body.classList.toggle('focus-mode', state.focusMode);
+        e.currentTarget.textContent = state.focusMode ? 'UIを表示' : '集中';
+        e.currentTarget.classList.toggle('active', state.focusMode);
+        state.centerOffsetTarget = (!state.focusMode && state.drawerOpen && vpW > 900) ? -145 : 0;
+      });
+
+      // ドロワー
+      document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawerOpen(false));
+      document.querySelectorAll('.dtab').forEach(b => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+
+      // 左側ツールバー
+      document.querySelectorAll('[data-preset]').forEach(b => {
+        b.addEventListener('click', () => applyPreset(b.dataset.preset));
+      });
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.anim = null;
+        state.dist = clamp(state.dist * 0.85, 140, 820);
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.anim = null;
+        state.dist = clamp(state.dist * 1.18, 140, 820);
+      });
+      document.getElementById('btnFit').addEventListener('click', () => applyPreset('iso'));
+      document.getElementById('btnEdges').addEventListener('click', (e) => {
+        state.showEdges = !state.showEdges;
+        e.currentTarget.classList.toggle('active', state.showEdges);
+      });
+      document.getElementById('btnLabels').addEventListener('click', (e) => {
+        state.showLabels = !state.showLabels;
+        e.currentTarget.classList.toggle('active', state.showLabels);
+      });
+
+      // 左ツールバー最小化／復元
+      document.getElementById('btnMinLeft').addEventListener('click', () => {
+        document.getElementById('leftToolbar').style.display = 'none';
+        document.getElementById('leftToolbarPill').style.display = 'inline-flex';
+      });
+      document.getElementById('leftToolbarPill').addEventListener('click', () => {
+        document.getElementById('leftToolbar').style.display = 'flex';
+        document.getElementById('leftToolbarPill').style.display = 'none';
+      });
+
+      // 分解バー最小化／復元
+      document.getElementById('explodeSlider').addEventListener('input', (e) => setExplodePct(Number(e.target.value)));
+      document.querySelectorAll('[data-exp]').forEach(b => {
+        b.addEventListener('click', () => setExplodePct(Number(b.dataset.exp)));
+      });
+      document.getElementById('btnXray').addEventListener('click', (e) => {
+        state.xray = !state.xray;
+        e.currentTarget.classList.toggle('active', state.xray);
+      });
+      document.getElementById('btnMinExplode').addEventListener('click', () => {
+        document.getElementById('explodeBar').style.display = 'none';
+        document.getElementById('explodePill').style.display = 'inline-flex';
+      });
+      document.getElementById('explodePill').addEventListener('click', () => {
+        document.getElementById('explodeBar').style.display = 'flex';
+        document.getElementById('explodePill').style.display = 'none';
+      });
+
+      // 右下クイックカード
+      document.getElementById('btnCloseQuick').addEventListener('click', () => {
+        document.getElementById('quickCard').classList.remove('show');
+      });
+      document.getElementById('qcAddBtn').addEventListener('click', () => {
+        if (state.selectedId) addChecklist(state.selectedId);
+      });
+      document.getElementById('qcCopyBtn').addEventListener('click', () => {
+        const p = PARTS.find(x => x.id === state.selectedId);
+        if (p) copyText(p.code);
+      });
+      document.getElementById('qcOpenDrawerBtn').addEventListener('click', () => {
+        setDrawerOpen(true, 'parts');
+      });
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vpW = window.innerWidth;
+      vpH = window.innerHeight;
+      canvas.width = Math.floor(vpW * dpr);
+      canvas.height = Math.floor(vpH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      state.centerOffsetTarget = (!state.focusMode && state.drawerOpen && vpW > 900) ? -145 : 0;
+    }
+
+    function tick() {
+      state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * 0.16;
+      state.centerOffsetX += (state.centerOffsetTarget - state.centerOffsetX) * 0.15;
+
+      if (state.anim) {
+        state.yaw += (state.anim.yaw - state.yaw) * 0.14;
+        state.pitch += (state.anim.pitch - state.pitch) * 0.14;
+        state.dist += (state.anim.dist - state.dist) * 0.14;
+        state.target[0] += (state.anim.target[0] - state.target[0]) * 0.14;
+        state.target[1] += (state.anim.target[1] - state.target[1]) * 0.14;
+        state.target[2] += (state.anim.target[2] - state.target[2]) * 0.14;
+        if (
+          Math.abs(state.anim.yaw - state.yaw) < 0.004 &&
+          Math.abs(state.anim.pitch - state.pitch) < 0.004 &&
+          Math.abs(state.anim.dist - state.dist) < 0.5
+        ) {
+          state.anim = null;
+        }
+      }
+
+      render();
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', resize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => resize()).observe(document.documentElement);
+    }
+
+    window.onload = function () {
+      buildVehicleModel();
+      renderPartsList();
+      renderSymptoms();
+      renderChecklist();
+      initEvents();
+      setupPointerControls();
+      resize();
+      state.dist = computeFitDist();
+      tick();
+    };
+  </script>
+</body>
+</html>
